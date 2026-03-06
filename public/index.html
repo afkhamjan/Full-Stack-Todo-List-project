@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Task Manager Pro</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Authentication Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content glass-effect">
+            <div class="auth-tabs">
+                <button class="tab-btn active" data-tab="login">Login</button>
+                <button class="tab-btn" data-tab="register">Register</button>
+            </div>
+            
+            <div id="loginForm" class="auth-form active">
+                <h2><i class="fas fa-sign-in-alt"></i> Welcome Back</h2>
+                <input type="text" id="loginUsername" placeholder="Username">
+                <input type="password" id="loginPassword" placeholder="Password">
+                <button class="auth-btn" onclick="login()">Login</button>
+            </div>
+            
+            <div id="registerForm" class="auth-form">
+                <h2><i class="fas fa-user-plus"></i> Create Account</h2>
+                <input type="text" id="registerUsername" placeholder="Username">
+                <input type="email" id="registerEmail" placeholder="Email">
+                <input type="password" id="registerPassword" placeholder="Password">
+                <input type="password" id="registerConfirmPassword" placeholder="Confirm Password">
+                <button class="auth-btn" onclick="register()">Register</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App (Hidden until login) -->
+    <div id="mainApp" style="display: none;">
+        <nav class="navbar glass-effect">
+            <div class="logo-container">
+                <i class="fas fa-tasks logo-icon"></i>
+                <h2 class="logo-text">TaskMaster<span class="logo-dot">.</span></h2>
+            </div>
+
+            <div class="nav-right">
+                <div class="search-container">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" id="searchTask" placeholder="Search tasks...">
+                </div>
+                
+                <div class="user-menu">
+                    <span id="usernameDisplay" class="username"></span>
+                    <button id="toggleTheme" class="icon-btn" onclick="toggleTheme()">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="icon-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container">
+            <!-- Dashboard Stats -->
+            <div class="stats-dashboard">
+                <div class="stat-card glass-effect">
+                    <i class="fas fa-tasks stat-icon"></i>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Tasks</span>
+                        <span class="stat-value" id="totalTasks">0</span>
+                    </div>
+                </div>
+                <div class="stat-card glass-effect">
+                    <i class="fas fa-check-circle stat-icon"></i>
+                    <div class="stat-info">
+                        <span class="stat-label">Completed</span>
+                        <span class="stat-value" id="completedTasks">0</span>
+                    </div>
+                </div>
+                <div class="stat-card glass-effect">
+                    <i class="fas fa-exclamation-triangle stat-icon"></i>
+                    <div class="stat-info">
+                        <span class="stat-label">Overdue</span>
+                        <span class="stat-value" id="overdueTasks">0</span>
+                    </div>
+                </div>
+                <div class="stat-card glass-effect">
+                    <i class="fas fa-chart-line stat-icon"></i>
+                    <div class="stat-info">
+                        <span class="stat-label">Progress</span>
+                        <span class="stat-value" id="progressPercent">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add Task Form -->
+            <div class="task-form glass-effect">
+                <h3><i class="fas fa-plus-circle"></i> Create New Task</h3>
+                <div class="form-grid">
+                    <input type="text" id="taskInput" placeholder="Task title..." class="task-title-input">
+                    
+                    <div class="select-group">
+                        <select id="taskCategory">
+                            <option value="Work"> Work</option>
+                            <option value="Personal"> Personal</option>
+                            <option value="Study"> Study</option>
+                            <option value="Health"> Health</option>
+                            <option value="Shopping"> Shopping</option>
+                        </select>
+                        
+                        <select id="taskPriority">
+                            <option value="low">🟢 Low Priority</option>
+                            <option value="medium" selected>🟡 Medium Priority</option>
+                            <option value="high">🔴 High Priority</option>
+                        </select>
+                    </div>
+                    
+                    <div class="date-input-group">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input type="date" id="taskDueDate">
+                    </div>
+                    
+                    <textarea id="taskDescription" placeholder="Add description..."></textarea>
+                    
+                    <button id="addBtn" class="add-task-btn">
+                        <i class="fas fa-plus"></i> Create Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- Task Filters -->
+            <div class="filters-container">
+                <button class="filter-btn active" data-filter="all" onclick="filterTasks('all')">
+                    <i class="fas fa-list"></i> All
+                </button>
+                <button class="filter-btn" data-filter="active" onclick="filterTasks('active')">
+                    <i class="fas fa-spinner"></i> Active
+                </button>
+                <button class="filter-btn" data-filter="completed" onclick="filterTasks('completed')">
+                    <i class="fas fa-check"></i> Completed
+                </button>
+                <button class="filter-btn" data-filter="high" onclick="filterTasks('high')">
+                    <i class="fas fa-exclamation"></i> High Priority
+                </button>
+                <button class="filter-btn" data-filter="overdue" onclick="filterTasks('overdue')">
+                    <i class="fas fa-clock"></i> Overdue
+                </button>
+            </div>
+
+            <!-- Tasks Container -->
+            <h3 class="section-title"><i class="fas fa-tasks"></i> Your Tasks</h3>
+            <div id="taskList" class="task-list"></div>
+            
+            <!-- Loading Animation -->
+            <div id="loadingSpinner" class="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="main.js"></script>
+</body>
+</html>
